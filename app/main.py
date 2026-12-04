@@ -3,7 +3,7 @@ import json
 import secrets
 
 from fastapi import FastAPI, HTTPException, Depends, Header
-
+from contextlib import asynccontextmanager
 from app.config import APP_NAME, ADMIN_API_KEY
 from app.models import ChatRequest, ChatResponse, ApprovalDecision
 from app.services.seed import seed_data
@@ -45,9 +45,18 @@ def require_admin(
         )
 
 
-@app.on_event("startup")
-def startup():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     seed_data()
+    yield
+
+
+app = FastAPI(
+    title=APP_NAME,
+    version="1.0.0",
+    description="Stateful support agent with typed tools and deterministic policy gates.",
+    lifespan=lifespan,
+)
 
 
 @app.get("/health")

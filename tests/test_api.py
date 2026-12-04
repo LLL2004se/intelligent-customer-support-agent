@@ -1,4 +1,6 @@
 
+
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -129,3 +131,69 @@ def test_conversation_history_blocks_other_customer():
         )
 
     assert response.status_code == 403
+
+
+def test_chat_rejects_blank_customer_id():
+    with TestClient(app) as client:
+        response = client.post(
+            "/chat",
+            json={
+                "customer_id": "   ",
+                "conversation_id": "validation-test-1",
+                "message": "Where is ORD-0001?",
+            },
+        )
+
+    assert response.status_code == 422
+
+def test_chat_rejects_blank_conversation_id():
+    with TestClient(app) as client:
+        response = client.post(
+            "/chat",
+            json={
+                "customer_id": "   ",
+                "conversation_id": "validation-test-1",
+                "message": "Where is ORD-0001?",
+            },
+        )
+
+    assert response.status_code == 422
+
+def test_chat_rejects_blank_message():
+    with TestClient(app) as client:
+        response = client.post(
+            "/chat",
+            json={
+                "customer_id": "   ",
+                "conversation_id": "validation-test-1",
+                "message": "   ",
+            },
+        )
+
+    assert response.status_code == 422
+
+def test_chat_rejects_oversized_customer_id():
+    with TestClient(app) as client:
+        response = client.post(
+            "/chat",
+            json={
+                "customer_id": "   ",
+                "conversation_id": "validation-test-1",
+                "message": "Where is ORD-0001?",
+            },
+        )
+
+    assert response.status_code == 422
+
+def test_chat_rejects_oversized_conversation_id():
+    with TestClient(app) as client:
+        response = client.post(
+            "/chat",
+            json={
+                "customer_id": "   ",
+                "conversation_id": "validation-test-1",
+                "message": "Where is ORD-0001?",
+            },
+        )
+
+    assert response.status_code == 422
