@@ -1,0 +1,70 @@
+import json
+from fastapi import FastAPI, HTTPException
+from app.config import APP_NAME
+from app.models import ChatRequest, ChatResponse, ApprovalDecision
+from app.services.seed import seed_data
+from app.services.agent import handle_message
+from app.services.repository import add_message, get_conversation, history, list_approvals, list_audit, save_conversation, audit
+from app.services.tools import decide_approval, lookup_order
+
+app = FastAPI(title=APP_NAME, version="1.0.0",
+              description="Stateful support agent with typed tools and deterministic policy gates.")
+
+@app.on_event("startup")
+def startup():
+    seed_data()
+
+@app.get("/health")
+def health():
+    return {"status":"ok","service":APP_NAME}
+
+@app.post("/chat", response_model=ChatResponse)
+def chat(payload: ChatRequest):
+    existing = get_conversation(payload.conversation_id)
+    if existing and existing["customer_id"] != payload.customer_id:
+        raise HTTPException(status_code=403, detail="Conversation belongs to another customer.")
+    state = json.loads(existing["state_json"]) if existing else {"turns":0}
+    add_message(payload.conversation_id, "user", payload.message)
+    result = handle_message(payload.customer_id, payload.conversation_id, payload.message)
+    state["turns"] = state.get("turns",0) + 1
+    state["last_intent"], state["last_status"] = result["intent"], result["status"]
+    save_conversation(payload.conversation_id, payload.customer_id, state)
+    add_message(payload.conversation_id, "assistant", result["reply"])
+    audit("chat_turn", {"intent":result["intent"],"status":result["status"],"turn":state["turns"]},
+          payload.conversation_id, payload.customer_id)
+    return ChatResponse(conversation_id=payload.conversation_id, **result)
+
+@app.get("/orders/{order_id}")
+def order_details(order_id: str, customer_id: str):
+    result = lookup_order(order_id.upper(), customer_id)
+    if not result["ok"]:
+        code = 404 if "find" in result["error"] else 403
+        raise HTTPException(status_code=code, detail=result["error"])
+    return result["order"]
+
+@app.get("/conversations/{conversation_id}")
+def conversation_history(conversation_id: str):
+    item = get_conversation(conversation_id)
+    if not item: raise HTTPException(status_code=404, detail="Conversation not found.")
+    return {"conversation_id":conversation_id,"customer_id":item["customer_id"],
+            "state":json.loads(item["state_json"]),"messages":history(conversation_id,100)}
+
+@app.get("/approvals")
+def approvals(status: str = "pending"):
+    return {"approvals":list_approvals(None if status == "all" else status)}
+
+@app.post("/approvals/{approval_id}/decision")
+def approval_decision(approval_id: str, payload: ApprovalDecision):
+    result = decide_approval(approval_id, payload.decision)
+    if not result["ok"]:
+        raise HTTPException(status_code=404 if "not found" in result["error"] else 409, detail=result["error"])
+    return result
+
+@app.get("/audit")
+def audit_events(limit: int = 100):
+    return {"events":list_audit(max(1,min(limit,500)))}
+
+@app.post("/demo/reset")
+def reset_demo():
+    seed_data(reset=True)
+    return {"status":"reset","message":"Synthetic demo data restored."}
