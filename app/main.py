@@ -19,14 +19,6 @@ from app.services.repository import (
 )
 from app.services.tools import decide_approval, lookup_order
 
-
-app = FastAPI(
-    title=APP_NAME,
-    version="1.0.0",
-    description="Stateful support agent with typed tools and deterministic policy gates.",
-)
-
-
 def require_admin(
     x_admin_key: str | None = Header(default=None, alias="X-Admin-Key")
 ):
@@ -44,12 +36,10 @@ def require_admin(
             detail="Invalid or missing administrator API key.",
         )
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     seed_data()
     yield
-
 
 app = FastAPI(
     title=APP_NAME,
@@ -57,7 +47,6 @@ app = FastAPI(
     description="Stateful support agent with typed tools and deterministic policy gates.",
     lifespan=lifespan,
 )
-
 
 @app.get("/health")
 def health():
