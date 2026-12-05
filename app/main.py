@@ -4,7 +4,7 @@ import secrets
 
 from fastapi import FastAPI, HTTPException, Depends, Header
 from contextlib import asynccontextmanager
-from app.config import APP_NAME, ADMIN_API_KEY
+from app.config import APP_NAME, ADMIN_API_KEY, ENABLE_DEMO_RESET
 from app.models import ChatRequest, ChatResponse, ApprovalDecision
 from app.services.seed import seed_data
 from app.services.agent import handle_message
@@ -186,6 +186,12 @@ def audit_events(limit: int = 100):
 
 @app.post("/demo/reset", dependencies=[Depends(require_admin)])
 def reset_demo():
+    if not ENABLE_DEMO_RESET:
+        raise HTTPException(
+            status_code=404,
+            detail="Demo reset is disabled.",
+        )
+
     seed_data(reset=True)
 
     return {

@@ -24,3 +24,9 @@ GROQ_MODEL = os.getenv(
 # Required for administrator-only API endpoints.
 # No default key: admin access must be explicitly configured.
 ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "").strip()
+
+# Destructive synthetic-data reset is disabled by default.
+ENABLE_DEMO_RESET = (
+    os.getenv("ENABLE_DEMO_RESET", "false").strip().lower()
+    in {"1", "true", "yes", "on"}
+)

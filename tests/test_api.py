@@ -61,11 +61,34 @@ def test_admin_endpoints_reject_invalid_key(monkeypatch):
 
     assert response.status_code == 401
 
+def test_demo_reset_disabled_by_default(monkeypatch):
+    monkeypatch.setattr(
+        "app.main.ADMIN_API_KEY",
+        "test-admin-secret",
+    )
+    monkeypatch.setattr(
+        "app.main.ENABLE_DEMO_RESET",
+        False,
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/demo/reset",
+            headers={"X-Admin-Key": "test-admin-secret"},
+        )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Demo reset is disabled."
 
 def test_admin_endpoints_accept_valid_key(monkeypatch):
     monkeypatch.setattr(
         "app.main.ADMIN_API_KEY",
         "test-admin-secret",
+    )
+
+    monkeypatch.setattr(
+        "app.main.ENABLE_DEMO_RESET",
+        True,
     )
 
     headers = {"X-Admin-Key": "test-admin-secret"}
