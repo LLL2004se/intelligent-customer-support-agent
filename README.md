@@ -289,4 +289,4 @@ This project demonstrates practical backend engineering and applied AI concepts:
 
 **Lokesh Bhandari**
 
-GitHub: https
+GitHub: https://github.com/LLL2004se/intelligent-customer-support-agent
