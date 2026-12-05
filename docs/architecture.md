@@ -365,3 +365,55 @@ These mechanisms help make the system predictable and easier to troubleshoot.
 The Intelligent Customer Support & Operations Agent demonstrates how AI-assisted customer support workflows can be combined with deterministic business policies, typed tools, human approval, persistent application state, and audit logging.
 
 The architecture emphasizes controlled automation rather than allowing an LLM to independently perform sensitive business operations.
+
+---
+
+## 13. Visual System Architecture
+
+The following diagram illustrates the main components and interactions within the application.
+
+```mermaid
+flowchart TD
+    A["Customer"] --> B["FastAPI REST API"]
+    B --> C["Support Agent / Orchestrator"]
+
+    C --> D["Intent Detection & Workflow"]
+    D --> E["Typed Tools"]
+
+    C -. "Optional AI assistance" .-> F["Groq LLM"]
+    F -. "Suggested response / intent" .-> C
+
+    E --> G["Business Policy Engine"]
+    G --> H["SQLite Database"]
+
+    G --> I{"Approval required?"}
+    I -- "No" --> J["Return Response"]
+    I -- "Yes" --> K["Create Pending Action Request"]
+
+    K --> H
+    K --> L["Administrator Review"]
+    L --> M{"Approve or Reject?"}
+
+    M -- "Approve" --> N["Execute Permitted Action"]
+    M -- "Reject" --> O["Reject Action"]
+
+    N --> H
+    O --> H
+
+    H --> P["Audit Events"]
+    J --> Q["Customer Response"]
+    N --> Q
+    O --> Q
+</mermaid>
+```
+
+**Diagram explanation:**
+
+- Customers interact through the FastAPI REST API.
+- The support agent identifies intent and coordinates workflows.
+- Typed tools access order information and business operations.
+- The policy engine enforces deterministic business rules.
+- Groq provides optional LLM assistance.
+- Sensitive actions can require administrator approval.
+- SQLite stores application state and audit information.
+- The API returns the final response to the customer.
