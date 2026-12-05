@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+    <title>SupportAI | Customer Support</title>
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --navy: #101827;
+            --primary: #635bff;
+            --text: #20283a;
+            --muted: #778196;
+            --border: #e7eaf1;
+            --green: #15966a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .topbar {
+            height: 70px;
+            background: var(--navy);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7%;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 20px;
+            font-weight: 750;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: var(--primary);
+            border-radius: 12px;
+            font-size: 20px;
+        }
+
+        .live {
+            font-size: 12px;
+            color: #a9f2d0;
+            background: #193a35;
+            padding: 8px 13px;
+            border-radius: 20px;
+        }
+
+        .layout {
+            max-width: 1150px;
+            margin: 42px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 290px 1fr;
+            gap: 24px;
+        }
+
+        .sidebar, .chat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(20, 30, 60, .045);
+        }
+
+        .sidebar { padding: 25px 21px; }
+
+        .sidebar h2 {
+            font-size: 17px;
+            margin: 0 0 9px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin: 24px 0 9px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .sample-title {
+            font-size: 12px;
+            font-weight: 750;
+            margin: 28px 0 12px;
+        }
+
+        .sample {
+            width: 100%;
+            text-align: left;
+            padding: 12px;
+            margin-bottom: 9px;
+            background: #f7f7ff;
+            border: 1px solid #ededff;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #4540a8;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .sample:hover {
+            background: #efeeff;
+        }
+
+        .notice {
+            margin-top: 25px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f0f9f5;
+            color: #267653;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .chat-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 680px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: #eeedff;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        .chat-header h2 {
+            margin: 0 0 4px;
+            font-size: 15px;
+        }
+
+        .online {
+            color: var(--green);
+            font-size: 11px;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 26px;
+            min-height: 450px;
+            max-height: 510px;
+            overflow-y: auto;
+            background: #fcfcfe;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 78%;
+            padding: 13px 16px;
+            border-radius: 14px;
+            background: white;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user .bubble {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            border-bottom-right-radius: 4px;
+        }
+
+        .assistant .bubble {
+            border-bottom-left-radius: 4px;
+        }
+
+        .meta {
+            display: block;
+            margin-top: 7px;
+            font-size: 10px;
+            opacity: .7;
+        }
+
+        .typing {
+            color: var(--muted);
+            font-size: 12px;
+            padding: 0 26px 12px;
+            display: none;
+        }
+
+        .composer {
+            padding: 18px 22px;
+            border-top: 1px solid var(--border);
+            background: white;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        #messageInput {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid var(--border);
+            padding: 14px 15px;
+            border-radius: 11px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        #messageInput:focus {
+            border-color: var(--primary);
+        }
+
+        #sendButton {
+            border: 0;
+            border-radius: 11px;
+            padding: 0 22px;
+            background: var(--primary);
+            color: white;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        #sendButton:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .footnote {
+            text-align: center;
+            margin-top: 11px;
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            padding: 10px 15px 30px;
+        }
+
+        @media (max-width: 760px) {
+            .topbar { padding: 0 18px; }
+            .layout {
+                grid-template-columns: 1fr;
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+            .sidebar { padding: 19px; }
+            .chat-card { min-height: 600px; }
+            .messages { min-height: 380px; padding: 18px; }
+            .bubble { max-width: 88%; }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            SupportAI
+        </div>
+        <div class="live">● LIVE DEMO</div>
+    </header>
+
+    <main class="layout">
+        <aside class="sidebar">
+            <h2>Customer Support</h2>
+            <p class="muted">
+                Your AI-powered support assistant is ready to help
+                with orders, cancellations and refunds.
+            </p>
+
+            <label class="field-label" for="customerSelect">
+                DEMO CUSTOMER
+            </label>
+            <select id="customerSelect">
+                <option value="CUST-0001">Customer 1</option>
+                <option value="CUST-0002">Customer 2</option>
+                <option value="CUST-0003">Customer 3</option>
+                <option value="CUST-0004">Customer 4</option>
+                <option value="CUST-0005">Customer 5</option>
+                <option value="CUST-0006">Customer 6</option>
+                <option value="CUST-0007">Customer 7</option>
+                <option value="CUST-0008">Customer 8</option>
+                <option value="CUST-0009">Customer 9</option>
+                <option value="CUST-0010">Customer 10</option>
+                <option value="CUST-0011">Customer 11</option>
+                <option value="CUST-0012">Customer 12</option>
+                <option value="CUST-0013">Customer 13</option>
+                <option value="CUST-0014">Customer 14</option>
+                <option value="CUST-0015">Customer 15</option>
+                <option value="CUST-0016">Customer 16</option>
+                <option value="CUST-0017">Customer 17</option>
+                <option value="CUST-0018">Customer 18</option>
+                <option value="CUST-0019">Customer 19</option>
+                <option value="CUST-0020">Customer 20</option>
+            </select>
+
+            <div class="sample-title">TRY THESE QUESTIONS</div>
+
+            <button class="sample" data-message="Where is my order ORD-0001?">
+                📦 Track order ORD-0001
+            </button>
+
+            <button class="sample" data-message="I want to cancel order ORD-0001.">
+                ↩ Request an order cancellation
+            </button>
+
+            <button class="sample" data-message="Can I get a refund for order ORD-0004?">
+                💳 Ask about a refund for ORD-0004
+            </button>
+
+            <button class="sample" data-message="What can you help me with?">
+                ✨ What can you help me with?
+            </button>
+
+            <div class="notice">
+                Demo environment: All customers and orders use
+                fictional sample data. Sensitive actions may
+                require administrator approval.
+            </div>
+        </aside>
+
+        <section class="chat-card">
+            <div class="chat-header">
+                <div class="avatar">✦</div>
+                <div>
+                    <h2>AI Support Assistant</h2>
+                    <div class="online">● Ready to assist</div>
+                </div>
+            </div>
+
+            <div class="messages" id="messages" aria-live="polite">
+                <div class="message assistant">
+                    <div class="bubble">
+                        Hello! Welcome to SupportAI 👋
+
+                        I'm your AI customer support assistant.
+                        I can help you track orders, request
+                        cancellations and check refund eligibility.
+
+                        Select a demo customer and send me a message
+                        to get started!
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing" id="typing">
+                SupportAI is thinking...
+            </div>
+
+            <form class="composer" id="chatForm">
+                <div class="input-row">
+                    <input
+                        id="messageInput"
+                        type="text"
+                        placeholder="Type your message..."
+                        maxlength="3000"
+                        autocomplete="off"
+                        required
+                    >
+                    <button id="sendButton" type="submit">
+                        Send ↑
+                    </button>
+                </div>
+                <div class="footnote">
+                    AI-generated responses may require verification.
+                    Demo uses fictional customer data.
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        Built with FastAPI · Python · SQLite · Optional Groq LLM
+        <br><br>
+        Intelligent Customer Support & Operations Agent
+    </footer>
+
+    <script>
+        const customerSelect = document.getElementById("customerSelect");
+        const messages = document.getElementById("messages");
+        const chatForm = document.getElementById("chatForm");
+        const messageInput = document.getElementById("messageInput");
+        const sendButton = document.getElementById("sendButton");
+        const typing = document.getElementById("typing");
+
+        let conversationId = createConversationId();
+
+        function createConversationId() {
+            if (window.crypto && crypto.randomUUID) {
+                return "web-" + crypto.randomUUID();
+            }
+            return "web-" + Date.now() + "-" +
+                Math.random().toString(36).slice(2);
+        }
+
+        function addMessage(text, sender, metadata = "") {
+            const row = document.createElement("div");
+            row.className = "message " + sender;
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.textContent = text;
+
+            if (metadata) {
+                const meta = document.createElement("span");
+                meta.className = "meta";
+                meta.textContent = metadata;
+                bubble.appendChild(meta);
+            }
+
+            row.appendChild(bubble);
+            messages.appendChild(row);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function resetChat() {
+            conversationId = createConversationId();
+            messages.replaceChildren();
+
+            addMessage(
+                "New conversation started! How can I help you?",
+                "assistant"
+            );
+        }
+
+        customerSelect.addEventListener("change", resetChat);
+
+        async function sendMessage(message) {
+            const cleanMessage = message.trim();
+
+            if (!cleanMessage || sendButton.disabled) return;
+
+            addMessage(cleanMessage, "user");
+            messageInput.value = "";
+            sendButton.disabled = true;
+            typing.style.display = "block";
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        customer_id: customerSelect.value,
+                        conversation_id: conversationId,
+                        message: cleanMessage
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const detail = data.detail || "Something went wrong.";
+                    throw new Error(
+                        typeof detail === "string"
+                            ? detail
+                            : JSON.stringify(detail)
+                    );
+                }
+
+                addMessage(
+                    data.reply,
+                    "assistant",
+                    "Intent: " + data.intent + " · Status: " + data.status
+                );
+
+            } catch (error) {
+                addMessage(
+                    "Sorry, I couldn't process that request. " +
+                    error.message,
+                    "assistant",
+                    "Please try again."
+                );
+            } finally {
+                typing.style.display = "none";
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        chatForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+            sendMessage(messageInput.value);
+        });
+
+        document.querySelectorAll(".sample").forEach(button => {
+            button.addEventListener("click", () => {
+                sendMessage(button.dataset.message);
+            });
+        });
+    </script>
+</body>
+</html>

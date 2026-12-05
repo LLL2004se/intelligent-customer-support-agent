@@ -1,7 +1,7 @@
-
 import json
 import secrets
-
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, HTTPException, Depends, Header
 from contextlib import asynccontextmanager
 from app.config import APP_NAME, ADMIN_API_KEY, ENABLE_DEMO_RESET
@@ -198,3 +198,12 @@ def reset_demo():
         "status": "reset",
         "message": "Synthetic demo data restored.",
     }
+
+app.mount(
+    "/",
+    StaticFiles(
+        directory=str(Path(__file__).resolve().parent.parent / "static"),
+        html=True,
+    ),
+    name="frontend",
+)
